@@ -21,3 +21,14 @@ node_modules
 
 # cli
 dist
+.vs/
+*.suo
+*.user
+
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.log
+
+/packages/nextjs/contracts/deployedContracts.ts

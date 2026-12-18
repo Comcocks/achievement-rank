@@ -1,83 +1,79 @@
-# 🏗 Scaffold-ETH 2
+# Achievement Rank
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+Децентрализованное приложение для учёта достижений и рейтинга пользователей Ethereum. Итоговый проект по дисциплине «Технологии распределенного реестра».
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+## Возможности
 
-> [!NOTE]
-> 🤖 Scaffold-ETH 2 is AI-ready! It has everything agents need to build on Ethereum. Check `.agents/`, `.claude/`, `.opencode` or `.cursor/` for more info.
+- Просмотр собственного рейтинга и поиск пользователя по адресу кошелька.
+- Начисление опыта администратором смарт-контракта.
+- Повышение уровня за каждые 100 XP.
+- Таблица десяти пользователей с наибольшим опытом.
+- История начислений с фильтром по подключённому кошельку, пагинацией и ссылками на транзакции.
+- Подключение MetaMask, проверка прав доступа и отображение статусов транзакций.
 
-⚙️ Built using NextJS, RainbowKit, Hardhat, Wagmi, Viem, and Typescript.
+Опыт хранится в смарт-контракте. Уровень вычисляется по формуле `XP / 100 + 1` с целочисленным делением. История и таблица лидеров формируются из событий `ExperienceAwarded`. Самостоятельное создание новых кошельков не даёт пользователю XP; начисления контролирует администратор.
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+## Технологии
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+Solidity 0.8.30, Hardhat 3, Scaffold-ETH-2, Next.js, TypeScript, React, Wagmi, Viem, RainbowKit, MetaMask.
 
-## Requirements
+## Установка и запуск
 
-Before you begin, you need to install the following tools:
+Требуются Node.js версии 22.13.0 или новее и Yarn 4.18.1.
 
-- [Node (>= v22.13.0)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
+Установить зависимости из корневой папки:
 
-## Quickstart
-
-To get started with Scaffold-ETH 2, follow the steps below:
-
-1. Install dependencies if it was skipped in CLI:
-
-```
-cd my-dapp-example
+```bash
 yarn install
 ```
 
-2. Run a local network in the first terminal:
+Запустить локальную сеть в первом терминале:
 
-```
+```bash
 yarn chain
 ```
 
-This command starts a local Ethereum network using Hardhat. The network runs on your local machine and can be used for testing and development. You can customize the network configuration in `packages/hardhat/hardhat.config.ts`.
+Во втором терминале развернуть контракт и автоматически сгенерировать его ABI для фронтенда:
 
-3. On a second terminal, deploy the test contract:
-
-```
+```bash
 yarn deploy
 ```
 
-This command deploys a test smart contract to the local network. The contract is located in `packages/hardhat/contracts` and can be modified to suit your needs. The `yarn deploy` command uses the deploy script located in `packages/hardhat/deploy` to deploy the contract to the network. You can also customize the deploy script.
+В третьем терминале запустить веб-интерфейс:
 
-4. On a third terminal, start your NextJS app:
-
-```
+```bash
 yarn start
 ```
 
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
+Адрес приложения — http://localhost:3000.
 
-Run smart contract test with `yarn hardhat:test`
+Для тестирования MetaMask используется локальная сеть Hardhat: RPC http://127.0.0.1:8545, Chain ID 31337, валюта ETH. По умолчанию администратором является аккаунт развёртывания контракта (первый аккаунт Hardhat при стандартной конфигурации). После перезапуска локальной сети история и опыт в ней могут быть сброшены.
 
-- Edit your smart contracts in `packages/hardhat/contracts`
-- Edit your frontend homepage at `packages/nextjs/app/page.tsx`. For guidance on [routing](https://nextjs.org/docs/app/building-your-application/routing/defining-routes) and configuring [pages/layouts](https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts) checkout the Next.js documentation.
-- Edit your deployment scripts in `packages/hardhat/deploy`
+## Страницы
 
+| Путь | Назначение |
+| --- | --- |
+| `/` | Личный профиль и поиск рейтинга |
+| `/award` | Начисление опыта администратором |
+| `/leaderboard` | Таблица лидеров и история начислений |
+| `/debug` | Отладка контракта |
+| `/blockexplorer` | Просмотр локальных транзакций |
 
-## Documentation
+## Смарт-контракт
 
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
+Файл: `packages/hardhat/contracts/AchievementRank.sol`.
 
-To know more about its features, check out our [website](https://scaffoldeth.io).
+| Элемент | Назначение |
+| --- | --- |
+| `getProfile(address)` | Получить опыт и уровень пользователя |
+| `owner()` | Получить адрес администратора |
+| `awardExperience(address, uint256)` | Начислить положительное количество опыта ненулевому адресу (только администратор) |
+| `ExperienceAwarded` | Событие начисления опыта |
 
-## Contributing to Scaffold-ETH 2
+## Тестирование
 
-We welcome contributions to Scaffold-ETH 2!
+```bash
+yarn test
+```
 
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+Проверяются начальные значения опыта и уровня, накопление опыта, пороги уровней, генерация события и отклонение недопустимых транзакций.
